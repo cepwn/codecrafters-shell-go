@@ -12,7 +12,8 @@ func main() {
 
 	command, err := bufio.NewReader(os.Stdin).ReadString('\n')
 	if err != nil {
-		panic(err)
+		fmt.Fprintln(os.Stdout, "Error reading input:", err)
+		os.Exit(1)
 	}
 
 	fmt.Printf("%s: command not found\n", strings.TrimSpace(command))
