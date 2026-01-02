@@ -11,17 +11,23 @@ func main() {
 	for {
 		fmt.Print("$ ")
 
-		command, err := bufio.NewReader(os.Stdin).ReadString('\n')
+		input, err := bufio.NewReader(os.Stdin).ReadString('\n')
 		if err != nil {
 			fmt.Fprintln(os.Stdout, "Error reading input:", err)
 			os.Exit(1)
 		}
-		command = strings.TrimSpace(command)
+		trimmedInput := strings.TrimSpace(input)
+		splitInput := strings.Split(trimmedInput, " ")
+		command := splitInput[0]
+		args := splitInput[1:]
 
-		if command == "exit" {
-			break
+		switch command {
+		case "exit":
+			return
+		case "echo":
+			fmt.Println(strings.Join(args, " "))
+		default:
+			fmt.Printf("%s: command not found\n", strings.TrimSpace(command))
 		}
-
-		fmt.Printf("%s: command not found\n", strings.TrimSpace(command))
 	}
 }
