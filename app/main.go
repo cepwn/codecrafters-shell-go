@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 )
 
@@ -28,12 +29,22 @@ func main() {
 		}
 		command := fields[0]
 		args := fields[1:]
+		if len(args) == 0 {
+			continue
+		}
 
 		switch command {
 		case "exit":
 			return
 		case "echo":
 			fmt.Println(strings.Join(args, " "))
+		case "type":
+			cmdLookup := args[0]
+			if slices.Contains([]string{"exit", "echo", "type"}, cmdLookup) {
+				fmt.Printf("%s is a shell builtin\n", cmdLookup)
+			} else {
+				fmt.Printf("%s: not found\n", cmdLookup)
+			}
 		default:
 			fmt.Printf("%s: command not found\n", command)
 		}
