@@ -16,6 +16,11 @@ func main() {
 			fmt.Fprintln(os.Stdout, "Error reading input:", err)
 			os.Exit(1)
 		}
+		command = strings.TrimSpace(command)
+
+		if command == "exit" {
+			break
+		}
 
 		fmt.Printf("%s: command not found\n", strings.TrimSpace(command))
 	}
