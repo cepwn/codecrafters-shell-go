@@ -8,13 +8,15 @@ import (
 )
 
 func main() {
-	fmt.Print("$ ")
+	for {
+		fmt.Print("$ ")
 
-	command, err := bufio.NewReader(os.Stdin).ReadString('\n')
-	if err != nil {
-		fmt.Fprintln(os.Stdout, "Error reading input:", err)
-		os.Exit(1)
+		command, err := bufio.NewReader(os.Stdin).ReadString('\n')
+		if err != nil {
+			fmt.Fprintln(os.Stdout, "Error reading input:", err)
+			os.Exit(1)
+		}
+
+		fmt.Printf("%s: command not found\n", strings.TrimSpace(command))
 	}
-
-	fmt.Printf("%s: command not found\n", strings.TrimSpace(command))
 }
