@@ -2,24 +2,32 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 )
 
 func main() {
+	reader := bufio.NewReader(os.Stdin)
 	for {
 		fmt.Print("$ ")
 
-		input, err := bufio.NewReader(os.Stdin).ReadString('\n')
+		line, err := reader.ReadString('\n')
 		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return
+			}
 			fmt.Fprintln(os.Stdout, "Error reading input:", err)
 			os.Exit(1)
 		}
-		trimmedInput := strings.TrimSpace(input)
-		splitInput := strings.Split(trimmedInput, " ")
-		command := splitInput[0]
-		args := splitInput[1:]
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			continue
+		}
+		command := fields[0]
+		args := fields[1:]
 
 		switch command {
 		case "exit":
@@ -27,7 +35,7 @@ func main() {
 		case "echo":
 			fmt.Println(strings.Join(args, " "))
 		default:
-			fmt.Printf("%s: command not found\n", strings.TrimSpace(command))
+			fmt.Printf("%s: command not found\n", command)
 		}
 	}
 }
