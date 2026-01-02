@@ -29,9 +29,6 @@ func main() {
 		}
 		command := fields[0]
 		args := fields[1:]
-		if len(args) == 0 {
-			continue
-		}
 
 		switch command {
 		case "exit":
@@ -39,6 +36,9 @@ func main() {
 		case "echo":
 			fmt.Println(strings.Join(args, " "))
 		case "type":
+			if len(args) == 0 {
+				continue
+			}
 			cmdLookup := args[0]
 			if slices.Contains([]string{"exit", "echo", "type"}, cmdLookup) {
 				fmt.Printf("%s is a shell builtin\n", cmdLookup)
