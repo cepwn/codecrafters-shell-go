@@ -6,17 +6,18 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
+var builtins = map[string]struct{}{
+	"exit": {},
+	"echo": {},
+	"type": {},
+}
+
 func main() {
 	reader := bufio.NewReader(os.Stdin)
-
-	builtins := map[string]struct{}{
-		"exit": {},
-		"echo": {},
-		"type": {},
-	}
 
 	for {
 		fmt.Print("$ ")
@@ -50,10 +51,11 @@ func main() {
 			cmdLookup := args[0]
 			if _, ok := builtins[cmdLookup]; ok {
 				fmt.Printf("%s is a shell builtin\n", cmdLookup)
+			} else if path, ok := checkPath(cmdLookup); ok {
+				fmt.Printf("%s is %s\n", cmdLookup, path)
 			} else {
-				if found := checkPath(cmdLookup); !found {
-					fmt.Printf("%s: not found\n", cmdLookup)
-				}
+				fmt.Printf("%s: not found\n", cmdLookup)
+
 			}
 		default:
 			fmt.Printf("%s: command not found\n", command)
@@ -61,36 +63,20 @@ func main() {
 	}
 }
 
-func checkPath(cmdLookup string) bool {
-	path := os.Getenv("PATH")
-	directories := strings.SplitSeq(path, ":")
-	found := false
-	for dir := range directories {
-		files, err := os.ReadDir(dir)
+func checkPath(cmd string) (string, bool) {
+	dirs := filepath.SplitList(os.Getenv("PATH"))
+	for _, dir := range dirs {
+		full := filepath.Join(dir, cmd)
+		info, err := os.Stat(full)
 		if err != nil {
 			continue
 		}
-		for _, file := range files {
-			if cmdLookup == file.Name() && !file.IsDir() {
-				info, err := file.Info()
-				if err != nil {
-					continue
-				}
-				if info.Mode()&0111 != 0 {
-					fullFilePath := fmt.Sprintf("%s/%s", dir, file.Name())
-					fmt.Printf("%s is %s\n", cmdLookup, fullFilePath)
-					found = true
-					break
-				} else {
-					continue
-				}
-			} else {
-				continue
-			}
+		if info.IsDir() {
+			continue
 		}
-		if found {
-			break
+		if info.Mode()&0111 != 0 {
+			return full, true
 		}
 	}
-	return found
+	return "", false
 }
