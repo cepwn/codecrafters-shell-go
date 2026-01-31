@@ -63,8 +63,9 @@ func main() {
 			dir, err := os.Getwd()
 			if err != nil {
 				fmt.Fprintln(os.Stderr, "error getting current directory:", err)
+			} else {
+				fmt.Println(dir)
 			}
-			fmt.Println(dir)
 		default:
 			if _, ok := checkPath(command); ok {
 				cmd := exec.Command(command, args...)
