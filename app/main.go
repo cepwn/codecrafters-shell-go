@@ -33,12 +33,10 @@ func main() {
 			fmt.Fprintln(os.Stderr, "error reading input:", err)
 			os.Exit(1)
 		}
-		fields := strings.Fields(line)
-		if len(fields) == 0 {
+		command, args := parseLine(line)
+		if command == "" {
 			continue
 		}
-		command := fields[0]
-		args := fields[1:]
 
 		switch command {
 		case "exit":
@@ -105,4 +103,44 @@ func checkPath(cmd string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+func parseLine(line string) (string, []string) {
+	line = strings.TrimSpace(line)
+	if len(line) == 0 {
+		return "", []string{}
+	}
+	insideSingleQuotes := false
+	var currentArg strings.Builder
+	command := ""
+	args := []string{}
+
+	for _, ch := range line {
+		if ch == '\'' {
+			insideSingleQuotes = !insideSingleQuotes
+		} else if ch == ' ' {
+			if !insideSingleQuotes {
+				arg := currentArg.String()
+				if command == "" {
+					command = arg
+				} else if len(arg) > 0 {
+					args = append(args, arg)
+				}
+				currentArg.Reset()
+			} else {
+				currentArg.WriteRune(ch)
+			}
+		} else {
+			currentArg.WriteRune(ch)
+		}
+	}
+
+	arg := currentArg.String()
+	if command == "" {
+		command = arg
+	} else if len(arg) > 0 {
+		args = append(args, arg)
+	}
+
+	return command, args
 }
