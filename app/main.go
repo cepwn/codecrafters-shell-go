@@ -62,13 +62,14 @@ func main() {
 		case "pwd":
 			dir, err := os.Getwd()
 			if err != nil {
-				fmt.Fprintf(os.Stderr, "cd: %s: No such file or directory\n", dir)
+				fmt.Fprintln(os.Stderr, "error getting current directory:", err)
 			} else {
 				fmt.Println(dir)
 			}
 		case "cd":
-			if err := os.Chdir(args[0]); err != nil {
-				fmt.Fprintln(os.Stderr, "error changing directory:", err)
+			dir := args[0]
+			if err := os.Chdir(dir); err != nil {
+				fmt.Fprintf(os.Stderr, "cd: %s: No such file or directory\n", dir)
 			}
 		default:
 			if _, ok := checkPath(command); ok {
