@@ -66,6 +66,10 @@ func main() {
 			} else {
 				fmt.Println(dir)
 			}
+		case "cd":
+			if err := os.Chdir(args[0]); err != nil {
+				fmt.Fprintln(os.Stderr, "error changing directory:", err)
+			}
 		default:
 			if _, ok := checkPath(command); ok {
 				cmd := exec.Command(command, args...)
