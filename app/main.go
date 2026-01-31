@@ -68,6 +68,9 @@ func main() {
 			}
 		case "cd":
 			dir := args[0]
+			if dir == "~" {
+				dir = os.Getenv("HOME")
+			}
 			if err := os.Chdir(dir); err != nil {
 				fmt.Fprintf(os.Stderr, "cd: %s: No such file or directory\n", dir)
 			}
