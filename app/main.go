@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 )
@@ -58,7 +59,16 @@ func main() {
 
 			}
 		default:
-			fmt.Printf("%s: command not found\n", command)
+			if programPath, ok := checkPath(command); ok {
+				cmd := exec.Command(programPath, args...)
+				cmd.Stdout = os.Stdout
+				cmd.Stderr = os.Stderr
+				if err := cmd.Run(); err != nil {
+					fmt.Fprintln(os.Stderr, "error running command:", err)
+				}
+			} else {
+				fmt.Printf("%s: command not found\n", command)
+			}
 		}
 	}
 }
