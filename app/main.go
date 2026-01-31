@@ -15,6 +15,7 @@ var builtins = map[string]struct{}{
 	"exit": {},
 	"echo": {},
 	"type": {},
+	"pwd":  {},
 }
 
 func main() {
@@ -58,6 +59,12 @@ func main() {
 				fmt.Printf("%s: not found\n", cmdLookup)
 
 			}
+		case "pwd":
+			dir, err := os.Getwd()
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "error getting current directory:", err)
+			}
+			fmt.Println(dir)
 		default:
 			if _, ok := checkPath(command); ok {
 				cmd := exec.Command(command, args...)
