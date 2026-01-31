@@ -62,7 +62,7 @@ func main() {
 		case "pwd":
 			dir, err := os.Getwd()
 			if err != nil {
-				fmt.Fprintln(os.Stderr, "error getting current directory:", err)
+				fmt.Fprintf(os.Stderr, "cd: %s: No such file or directory\n", dir)
 			} else {
 				fmt.Println(dir)
 			}
