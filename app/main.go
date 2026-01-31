@@ -59,8 +59,8 @@ func main() {
 
 			}
 		default:
-			if programPath, ok := checkPath(command); ok {
-				cmd := exec.Command(programPath, args...)
+			if _, ok := checkPath(command); ok {
+				cmd := exec.Command(command, args...)
 				cmd.Stdout = os.Stdout
 				cmd.Stderr = os.Stderr
 				if err := cmd.Run(); err != nil {
